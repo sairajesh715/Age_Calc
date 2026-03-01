@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Time Delta — Date Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0a0a0f;
+      --surface:  #13131a;
+      --card:     #1a1a26;
+      --border:   rgba(255,255,255,0.08);
+      --accent1:  #7c5cfc;
+      --accent2:  #fc5c7d;
+      --accent3:  #5cf0fc;
+      --text:     #f0f0ff;
+      --muted:    #7b7b9a;
+      --radius:   20px;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      overscroll-behavior: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px 16px;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 10%, rgba(124,92,252,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 90%, rgba(252,92,125,0.14) 0%, transparent 60%),
+        var(--bg);
+    }
+
+    /* ─── Logo / Brand ─── */
+    .brand {
+      text-align: center;
+      margin-bottom: 36px;
+      animation: fadeDown 0.6s ease both;
+    }
+    .brand-icon {
+      width: 64px; height: 64px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 0 40px rgba(124,92,252,0.45);
+    }
+    .brand h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(90deg, var(--accent1), var(--accent3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .brand p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 6px;
+    }
+
+    /* ─── Card ─── */
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      backdrop-filter: blur(20px);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.04) inset,
+        0 40px 80px rgba(0,0,0,0.5);
+      animation: fadeUp 0.7s ease both 0.1s;
+    }
+
+    /* ─── Date Block ─── */
+    .date-block {
+      margin-bottom: 24px;
+    }
+    .date-block-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .date-block-label .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot-from { background: var(--accent1); box-shadow: 0 0 8px var(--accent1); }
+    .dot-to   { background: var(--accent2); box-shadow: 0 0 8px var(--accent2); }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .field input {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      padding: 12px 14px;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -webkit-appearance: none;
+      color-scheme: dark;
+    }
+    .field input:focus {
+      border-color: var(--accent1);
+      box-shadow: 0 0 0 3px rgba(124,92,252,0.2);
+    }
+    .field input[type="date"]::-webkit-calendar-picker-indicator,
+    .field input[type="time"]::-webkit-calendar-picker-indicator {
+      filter: invert(1) opacity(0.5);
+      cursor: pointer;
+    }
+
+    /* ─── Divider ─── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 4px 0 24px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ─── CTA Button ─── */
+    .btn-calc {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--accent1) 0%, #5c84fc 50%, var(--accent2) 100%);
+      color: #fff;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 8px 32px rgba(124,92,252,0.4);
+    }
+    .btn-calc:hover  { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(124,92,252,0.55); }
+    .btn-calc:active { transform: translateY(0);    box-shadow: 0 4px 16px rgba(124,92,252,0.3); }
+    .btn-calc::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(rgba(255,255,255,0.15), transparent);
+      pointer-events: none;
+    }
+
+    /* ─── Footer hint ─── */
+    .hint {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 20px;
+      animation: fadeUp 0.7s ease both 0.3s;
+    }
+
+    /* ─── Animations ─── */
+    @keyframes fadeUp   { from { opacity:0; transform: translateY(24px); } to { opacity:1; transform: translateY(0); } }
+    @keyframes fadeDown { from { opacity:0; transform: translateY(-16px); } to { opacity:1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+
+  <div class="brand">
+    <div class="brand-icon">⏱</div>
+    <h1>Time Delta</h1>
+    <p>Precision date &amp; time calculator</p>
+  </div>
+
+  <div class="card">
+    <form action="/calculate" method="POST">
+
+      <!-- FROM -->
+      <div class="date-block">
+        <div class="date-block-label">
+          <span class="dot dot-from"></span> From Date
+        </div>
+        <div class="input-row">
+          <div class="field">
+            <label>Date</label>
+            <input type="date" name="from_date" required>
+          </div>
+          <div class="field">
+            <label>Time</label>
+            <input type="time" name="from_time" value="00:00">
+          </div>
+        </div>
+      </div>
+
+      <div class="divider">to</div>
+
+      <!-- TO -->
+      <div class="date-block">
+        <div class="date-block-label">
+          <span class="dot dot-to"></span> To Date
+        </div>
+        <div class="input-row">
+          <div class="field">
+            <label>Date</label>
+            <input type="date" name="to_date" required>
+          </div>
+          <div class="field">
+            <label>Time</label>
+            <input type="time" name="to_time" value="00:00">
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-calc">Calculate Difference →</button>
+    </form>
+  </div>
+
+  <p class="hint">Enter any two dates &amp; times · Results in seconds, minutes, hours, days, months &amp; years</p>
+
+</body>
+</html>

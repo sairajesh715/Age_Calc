@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Time Delta — Results</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #0a0a0f;
+      --surface: #13131a;
+      --card:    #1a1a26;
+      --border:  rgba(255,255,255,0.07);
+      --accent1: #7c5cfc;
+      --accent2: #fc5c7d;
+      --accent3: #5cf0fc;
+      --accent4: #fcb85c;
+      --text:    #f0f0ff;
+      --muted:   #6b6b8a;
+      --radius:  20px;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      overscroll-behavior: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 28px 16px 48px;
+      background:
+        radial-gradient(ellipse 70% 40% at 15% 5%,  rgba(124,92,252,0.2)  0%, transparent 55%),
+        radial-gradient(ellipse 50% 35% at 85% 95%, rgba(252,92,125,0.15) 0%, transparent 55%),
+        radial-gradient(ellipse 40% 30% at 70% 10%, rgba(92,240,252,0.08) 0%, transparent 50%),
+        var(--bg);
+    }
+
+    /* ─── Top bar ─── */
+    .topbar {
+      width: 100%; max-width: 520px;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 28px;
+      animation: fadeDown 0.5s ease both;
+    }
+    .back-btn {
+      display: flex; align-items: center; gap: 6px;
+      color: var(--muted); font-size: 13px; font-weight: 500;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .back-btn:hover { color: var(--text); border-color: var(--accent1); }
+    .topbar-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* ─── Range Banner ─── */
+    .range-banner {
+      width: 100%; max-width: 520px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      animation: fadeUp 0.55s ease both 0.05s;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.03) inset;
+    }
+    .range-row {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 13px;
+    }
+    .range-date {
+      flex: 1;
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .range-date .rd-label {
+      font-size: 10px; font-weight: 600; letter-spacing: 1.2px;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 4px;
+    }
+    .range-date .rd-value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px; font-weight: 600; color: var(--text);
+    }
+    .range-arrow {
+      color: var(--accent1); font-size: 18px; flex-shrink: 0;
+    }
+    {% if result.swapped %}
+    .swap-notice {
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--accent4);
+      text-align: center;
+    }
+    {% endif %}
+
+    /* ─── Big summary card ─── */
+    .summary-card {
+      width: 100%; max-width: 520px;
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #1e1630 0%, #1a1a26 60%, #1e2030 100%);
+      border: 1px solid rgba(124,92,252,0.25);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.04) inset,
+        0 0 60px rgba(124,92,252,0.12),
+        0 24px 60px rgba(0,0,0,0.45);
+      animation: fadeUp 0.6s ease both 0.1s;
+      text-align: center;
+    }
+    .summary-label {
+      font-size: 10px; font-weight: 600; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+    }
+    .summary-main {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(38px, 10vw, 58px);
+      font-weight: 700;
+      letter-spacing: -2px;
+      line-height: 1;
+      background: linear-gradient(90deg, var(--accent1), var(--accent3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 4px;
+    }
+    .summary-unit {
+      font-size: 14px; color: var(--muted); font-weight: 500;
+    }
+
+    /* ─── Breakdown grid ─── */
+    .breakdown-title {
+      width: 100%; max-width: 520px;
+      font-size: 11px; font-weight: 600; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--muted);
+      margin-bottom: 12px;
+      animation: fadeUp 0.6s ease both 0.15s;
+    }
+    .breakdown-grid {
+      width: 100%; max-width: 520px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .bcard {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 14px 16px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+      animation: fadeUp 0.6s ease both;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.025) inset;
+    }
+    .bcard:hover { transform: translateY(-3px); }
+
+    .bcard::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      border-radius: 16px 16px 0 0;
+    }
+    .bcard.c1::before { background: linear-gradient(90deg, var(--accent1), #9b6cff); box-shadow: 0 0 12px var(--accent1); }
+    .bcard.c2::before { background: linear-gradient(90deg, var(--accent2), #ff7d99); box-shadow: 0 0 12px var(--accent2); }
+    .bcard.c3::before { background: linear-gradient(90deg, var(--accent3), #7df8ff); box-shadow: 0 0 12px var(--accent3); }
+    .bcard.c4::before { background: linear-gradient(90deg, var(--accent4), #ffd07d); box-shadow: 0 0 12px var(--accent4); }
+    .bcard.c5::before { background: linear-gradient(90deg, #c05cfc, #e07dff); box-shadow: 0 0 12px #c05cfc; }
+    .bcard.c6::before { background: linear-gradient(90deg, #5cfc8e, #7dffb0); box-shadow: 0 0 12px #5cfc8e; }
+
+    .bcard-icon { font-size: 20px; margin-bottom: 8px; }
+    .bcard-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(18px, 5vw, 26px);
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+    .bcard-label {
+      font-size: 10px; font-weight: 600; letter-spacing: 1.2px;
+      text-transform: uppercase; color: var(--muted);
+    }
+
+    /* ─── Totals section ─── */
+    .totals-title {
+      width: 100%; max-width: 520px;
+      font-size: 11px; font-weight: 600; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--muted);
+      margin-bottom: 12px;
+      animation: fadeUp 0.6s ease both 0.25s;
+    }
+    .totals-list {
+      width: 100%; max-width: 520px;
+      display: flex; flex-direction: column; gap: 10px;
+      margin-bottom: 28px;
+    }
+    .trow {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      animation: fadeUp 0.6s ease both;
+      transition: border-color 0.2s;
+    }
+    .trow:hover { border-color: rgba(124,92,252,0.3); }
+    .trow-left {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 14px; color: var(--muted); font-weight: 500;
+    }
+    .trow-left span { font-size: 16px; }
+    .trow-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px; font-weight: 600; color: var(--text);
+    }
+
+    /* ─── Recalculate button ─── */
+    .btn-recalc {
+      width: 100%; max-width: 520px;
+      display: block;
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px; font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      animation: fadeUp 0.6s ease both 0.35s;
+    }
+    .btn-recalc:hover {
+      border-color: var(--accent1);
+      box-shadow: 0 0 20px rgba(124,92,252,0.2);
+    }
+
+    /* ─── Animations ─── */
+    @keyframes fadeUp   { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
+    @keyframes fadeDown { from { opacity:0; transform: translateY(-12px); } to { opacity:1; transform: translateY(0); } }
+
+    .bcard:nth-child(1) { animation-delay: 0.15s; }
+    .bcard:nth-child(2) { animation-delay: 0.20s; }
+    .bcard:nth-child(3) { animation-delay: 0.25s; }
+    .bcard:nth-child(4) { animation-delay: 0.30s; }
+    .bcard:nth-child(5) { animation-delay: 0.35s; }
+    .bcard:nth-child(6) { animation-delay: 0.40s; }
+
+    .trow:nth-child(1) { animation-delay: 0.28s; }
+    .trow:nth-child(2) { animation-delay: 0.33s; }
+    .trow:nth-child(3) { animation-delay: 0.38s; }
+    .trow:nth-child(4) { animation-delay: 0.43s; }
+
+    /* number counter animation */
+    .count-anim {
+      display: inline-block;
+      animation: countIn 0.5s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    @keyframes countIn {
+      from { transform: translateY(12px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    <a href="/" class="back-btn">← Back</a>
+    <span class="topbar-title">Time Delta</span>
+    <div style="width:80px"></div>
+  </div>
+
+  <!-- Date Range Banner -->
+  <div class="range-banner">
+    <div class="range-row">
+      <div class="range-date">
+        <div class="rd-label">From</div>
+        <div class="rd-value">{{ result.from_dt }}</div>
+      </div>
+      <div class="range-arrow">→</div>
+      <div class="range-date">
+        <div class="rd-label">To</div>
+        <div class="rd-value">{{ result.to_dt }}</div>
+      </div>
+    </div>
+    {% if result.swapped %}
+    <div class="swap-notice">⚠ Dates were swapped — showing absolute difference</div>
+    {% endif %}
+  </div>
+
+  <!-- Big Summary -->
+  <div class="summary-card">
+    <div class="summary-label">Total Duration</div>
+    <div class="summary-main count-anim">
+      {% if result.years > 0 %}
+        {{ result.years }}y {{ result.months }}m {{ result.days }}d
+      {% elif result.months > 0 %}
+        {{ result.months }}m {{ result.days }}d
+      {% elif result.total_days > 0 %}
+        {{ result.total_days }} days
+      {% elif result.total_hours > 0 %}
+        {{ result.total_hours }} hrs
+      {% else %}
+        {{ result.total_minutes }} min
+      {% endif %}
+    </div>
+    <div class="summary-unit">exact time difference</div>
+  </div>
+
+  <!-- Breakdown Cards -->
+  <div class="breakdown-title">Breakdown</div>
+  <div class="breakdown-grid">
+    <div class="bcard c1">
+      <div class="bcard-icon">📅</div>
+      <div class="bcard-value count-anim">{{ result.years }}</div>
+      <div class="bcard-label">Years</div>
+    </div>
+    <div class="bcard c2">
+      <div class="bcard-icon">🗓</div>
+      <div class="bcard-value count-anim">{{ result.months }}</div>
+      <div class="bcard-label">Months</div>
+    </div>
+    <div class="bcard c3">
+      <div class="bcard-icon">📆</div>
+      <div class="bcard-value count-anim">{{ result.days }}</div>
+      <div class="bcard-label">Days</div>
+    </div>
+    <div class="bcard c4">
+      <div class="bcard-icon">🕐</div>
+      <div class="bcard-value count-anim">{{ result.hours }}</div>
+      <div class="bcard-label">Hours</div>
+    </div>
+    <div class="bcard c5">
+      <div class="bcard-icon">⏱</div>
+      <div class="bcard-value count-anim">{{ result.minutes }}</div>
+      <div class="bcard-label">Mins</div>
+    </div>
+    <div class="bcard c6">
+      <div class="bcard-icon">⚡</div>
+      <div class="bcard-value count-anim">{{ result.seconds }}</div>
+      <div class="bcard-label">Secs</div>
+    </div>
+  </div>
+
+  <!-- Totals -->
+  <div class="totals-title">Grand Totals</div>
+  <div class="totals-list">
+    <div class="trow">
+      <div class="trow-left"><span>📅</span> Total Days</div>
+      <div class="trow-value count-anim">{{ "{:,}".format(result.total_days) }}</div>
+    </div>
+    <div class="trow">
+      <div class="trow-left"><span>🕐</span> Total Hours</div>
+      <div class="trow-value count-anim">{{ "{:,}".format(result.total_hours) }}</div>
+    </div>
+    <div class="trow">
+      <div class="trow-left"><span>⏱</span> Total Minutes</div>
+      <div class="trow-value count-anim">{{ "{:,}".format(result.total_minutes) }}</div>
+    </div>
+    <div class="trow">
+      <div class="trow-left"><span>⚡</span> Total Seconds</div>
+      <div class="trow-value count-anim">{{ "{:,}".format(result.total_seconds) }}</div>
+    </div>
+  </div>
+
+  <!-- Recalculate -->
+  <a href="/" class="btn-recalc">↩ Calculate Another Date</a>
+
+</body>
+</html>
